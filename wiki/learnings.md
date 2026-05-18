@@ -9,6 +9,8 @@ Running log. Each entry is a **confirmed fact**, an **open question**, or someth
 - **Simulation confirms Prop:mallows-clearing direction.** 2250-trial sweep ($n=80$, $m=40$, $k=6$, $K=2$): clearing time falls monotonically in $\phi$ for both DA and BM-DA. DA mean clearing time: 4.1 rounds at $\phi=0.1$ → 2.7 at $\phi=0.9$. See `out/sweeps/main.csv`.
 - **BM-DA's stability-cost reduction is real and concentrated at low $\phi$.** At $\phi=0.1$, $q=0.5$: standard DA produces 19.1 blocking pairs vs. BM-DA(T=4, K=2)'s 12.5 — a 35% reduction. At $\phi=0.9$ the two mechanisms are indistinguishable on blocking pairs. This is the load-bearing finding for §5/§6.
 - **BM-DA does NOT reduce round-count clearing time in our model.** Phase-I-held-then-released projects pay for extra proposals; BM-DA's clearing-time benefit in deployed systems is wall-clock (parallel within-round proposals), not round-count. Conjecture:bm-da-clearing remains a conjecture; the simulation actively contradicts the round-count version. The §6 caveat is explicit about this.
+- **The right pitch for MScAC is "synchronized cycle + stability gain," not "fewer rounds."** The status quo MScAC matches against isn't centralized DA; it's a decentralized scramble with no clearing rule. The honest before/after comparison is 10–12 weeks of rolling exploding offers → 6–8 weeks of synchronized two-phase BM-DA. Speed comes from synchronization (parallel offers within a round + a published deadline), not from any round-count claim the simulation could defend.
+- **Memo > paper for non-academic audiences.** Session 3 found that the paper's framing (mechanism design, contribution narrowing, BNE formalism) was actively confusing for the operational pitch. Reformatting the same evidence as an ops memo + one-pager (stakeholder-organized, headline numbers, visual timeline) lands better. The paper still exists as backing; the memo is the front door.
 
 - **v1's Prop 1 / Lemma proofs over-claim.** The Θ(n) clearing-time result requires a positive fraction of projects to share an *identical* top-ℓ prefix. Mere correlation in the sense of v1's Assumption 1 admits tie-break disagreement that lets DA parallelize, so "highly correlated rankings ⇒ Θ(n) clearing" is not what the proof actually shows.
 - **The simulation backing Prop 2 had a strict-lock-in bug.** Accepted students were not removed from all project rankings, only from rejected projects'. Fixed and documented in `../BUG_REPORT.md`. Current figures regenerated post-fix.
@@ -55,13 +57,18 @@ Ordered by how much the answer would change what we do.
 
 ## What to Focus on Next
 
-1. ✅ 19/20 PDFs, 8 summaries, FIRM NARROW verdict, §2 model, end-to-end §1–§5 rewrite — all done sessions 1–2.
-2. ✅ Session 3: clean `sim/` package, 2250-trial (φ,q,T) sweep, three new v2 figures, §6 Simulation, §7 MScAC Recommendation, §8 Related Work. Paper builds clean at 14 pages.
-3. **Next session — analytical:** attempt the stability-cost rate result. Prop:stability-cost is monotone-only; deriving a closed-form $B(T) \sim$ … as a function of $(\phi, q, T)$ is the next analytical contribution. The simulation data in `out/sweeps/main.csv` is the empirical reference.
-4. **Next session — modelling:** extend `sim/market.py` to two-sided Mallows (students share a consensus over projects too). Current uniform student prefs likely understate blocking-pair counts. Re-run the sweep; check whether the 35% gap at low $\phi$ survives.
-5. **Next session — figure hygiene:** port the shadow-candidate experiment (§4) into `sim/` to refresh `figures/shadow_ranking_partial.png` under the new harness.
-6. **Open empirical hook:** ask MScAC for anonymized clearing-window data over recent cycles + retrospective $(\phi, q)$ estimate via Mallows-MLE. Even rough numbers would replace the qualitative §7 argument with a quantitative one.
-7. **Stretch:** write the supporting-paper summaries deferred at the end of session 2 (11 secondary citations). Not blocking the paper but tightens §8.
+1. ✅ Sessions 1–2: literature, FIRM NARROW verdict, §1–§5 rewrite.
+2. ✅ Session 3: `sim/` rewrite, 2250-trial sweep, §6–§8 drafted, paper at 14 pages. Repo tidied. **`MSCAC_MEMO.md` + `MSCAC_ONEPAGER.html/pdf` produced** — the operational deliverables.
+3. **Critical path is now MScAC engagement, not more code.** The theory and paper are at a defensible v2; the bottleneck is whether MScAC wants to pilot. Concrete next actions:
+   - Send `MSCAC_ONEPAGER.pdf` to MScAC program staff.
+   - Ask for anonymized data from past 2–3 cycles (timelines, offer counts, withdrawals) → calibrates $\phi$ empirically; would let us replace the qualitative §7 argument with a number.
+   - Request a 1–2 partner-company conversation to pressure-test the slow-companies framing (§3 of the memo) before any public-facing announcement.
+   - Get a scoping read from whoever would own a platform build — this is the longest-lead item per the memo.
+4. **Parked theory work** (resume after MScAC engagement or if pilot proceeds):
+   - Stability-cost rate result: derive closed-form $B(T) \sim \dots$ as function of $(\phi, q, T)$. Simulation data in `out/sweeps/main.csv` is the empirical reference.
+   - Two-sided Mallows: extend `sim/market.py` so students also share a consensus over projects. Current uniform student prefs likely understate blocking-pair counts. Re-run the sweep.
+   - Port shadow-candidate experiment (§4) into `sim/` to refresh `figures/shadow_ranking_partial.png`.
+5. **Stretch:** write summaries for the 11 supporting-citation papers from session 2's lit sweep. Not blocking.
 
 ## What the Forward-Cite Sweep Surfaced
 

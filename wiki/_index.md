@@ -2,7 +2,7 @@
 
 Working notes for a paper on clearing time in correlated matching markets, motivated by friction observed in the MScAC internship matching process.
 
-**Last updated:** 2026-05-17 (session 3 — sim/ rewrite, §6 simulation drafted)
+**Last updated:** 2026-05-17 (session 3 — sim/ rewrite, §6–§8 drafted, MScAC memo + one-pager, repo tidied)
 
 ---
 
@@ -51,4 +51,7 @@ See also: [`decisions/post-lit-review.md`](decisions/post-lit-review.md) — the
   - §4 shadow candidates restated as correlation amplifier that lowers effective φ.
   - §5 BM-DA cited as canonical mechanism (Grenet et al.); v1 "no worse clearing time" theorem demoted to `Conjecture:bm-da-clearing`; new `Prop:stability-cost` under Fernandez–Rudov–Yariv's BNE framework as the load-bearing contribution.
 - Session 3: clean `sim/` package built from scratch (Mallows sampler, market gen, project-proposing DA one-shot, BM-DA(T,K), blocking-pair counter, (φ,q,T) sweep, figures). 2250-trial sweep complete; v2 figures wired into §3 and §6. Headline: BM-DA cuts blocking pairs by ~35% at φ=0.1 (correlated regime), no benefit at φ=0.9 — exactly the parameter region §1 predicted. §7 (MScAC recommendation, 4-step plan) and §8 (related work organised into four threads) drafted in same session.
-- Next: port shadow-candidate experiment into `sim/` to refresh fig:shadow_partial; consider extending sweep to two-sided Mallows preferences; ask MScAC for empirical clearing-window data + a retrospective $(\phi, q)$ estimate from prior cycles.
+- Session 3 (cont): repo tidied — `archive/` (v1 notebook, bug report, one-time research outputs), `scripts/` (forward-cite, verify-refs), build artifacts deleted. README rewritten with audience split.
+- Session 3 (cont): **operational deliverables created.** `MSCAC_MEMO.md` (~3 pages, restructured around stakeholders — students/companies/MScAC-staff get their own subsections) and `MSCAC_ONEPAGER.html` + `.pdf` (single-page A4, two-column, headline numbers, inline SVG timeline diagram, ask box). These are what MScAC staff would actually see; the paper is technical backing.
+- **Framing pivot acknowledged in §6 and learnings:** BM-DA does NOT reduce round-count clearing time in the simulation (Conjecture:bm-da-clearing actively contradicted). Speed argument for MScAC is wall-clock via synchronization, not fewer rounds. Memo and one-pager frame it honestly.
+- Next: depend on MScAC engagement. (1) Send the one-pager to MScAC staff and request a scoping conversation. (2) Ask for anonymized data from past 2–3 cycles to calibrate $\phi$ empirically. (3) Pressure-test slow-companies framing with 1–2 partner companies. Theory work (rate result for Prop:stability-cost, two-sided Mallows, shadow-candidate port to `sim/`) is parked until empirical engagement opens up.
