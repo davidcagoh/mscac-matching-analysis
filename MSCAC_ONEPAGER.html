@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>A Coordinated Internship Cycle for MScAC — One-Pager</title>
+<style>
+  @page { size: A4 portrait; margin: 10mm 12mm 9mm 12mm; }
+
+  :root {
+    --ink: #1a1a1a;
+    --muted: #555;
+    --rule: #d9d6cf;
+    --paper: #fdfcf8;
+    --warn-bg: #fbe9dd;
+    --warn-ink: #8a3a14;
+    --calm-bg: #e2eef0;
+    --calm-ink: #134b50;
+    --accent: #134b50;
+    --highlight: #c97a3c;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    color: var(--ink);
+    background: var(--paper);
+    font-family: -apple-system, "Segoe UI", "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 8.8pt;
+    line-height: 1.32;
+  }
+
+  .page {
+    width: 186mm;
+    margin: 0 auto;
+    padding: 0;
+  }
+
+  /* ===== Header ===== */
+  header.masthead {
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 3mm;
+    margin-bottom: 3mm;
+  }
+  .eyebrow {
+    font-size: 7.5pt;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 2mm;
+  }
+  h1.title {
+    font-size: 18pt;
+    font-weight: 700;
+    margin: 0 0 1.5mm 0;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+  .deck {
+    font-size: 10pt;
+    color: var(--muted);
+    margin: 0;
+    max-width: 155mm;
+  }
+  .byline {
+    font-size: 8pt;
+    color: var(--muted);
+    margin-top: 3mm;
+  }
+  .byline strong { color: var(--ink); }
+
+  /* ===== Headline numbers ===== */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3mm;
+    margin-bottom: 4mm;
+  }
+  .stat {
+    border: 1px solid var(--rule);
+    border-top: 3px solid var(--accent);
+    padding: 2.5mm 2.5mm;
+    background: white;
+  }
+  .stat .num {
+    font-size: 18pt;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .stat .num small {
+    font-size: 11pt;
+    color: var(--muted);
+    font-weight: 500;
+    margin-left: 1mm;
+  }
+  .stat .label {
+    font-size: 8.4pt;
+    color: var(--muted);
+    margin-top: 1.8mm;
+    line-height: 1.3;
+  }
+
+  /* ===== Two-column body ===== */
+  .body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 8mm;
+  }
+
+  h2.section {
+    font-size: 10.5pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink);
+    margin: 0 0 2.5mm 0;
+    padding-bottom: 1.2mm;
+    border-bottom: 1px solid var(--rule);
+  }
+  .col { margin-bottom: 3mm; }
+
+  p { margin: 0 0 2mm 0; }
+  ul { margin: 0 0 2mm 0; padding-left: 4mm; }
+  li { margin-bottom: 1.2mm; }
+
+  .pathology {
+    display: grid;
+    grid-template-columns: 20mm 1fr;
+    column-gap: 3mm;
+    margin-bottom: 2.5mm;
+    align-items: baseline;
+  }
+  .pathology .tag {
+    font-size: 7pt;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--warn-ink);
+    background: var(--warn-bg);
+    padding: 0.6mm 1.5mm;
+    border-radius: 1mm;
+    text-align: center;
+    font-weight: 600;
+  }
+  .pathology .text { font-size: 9.2pt; }
+
+  /* ===== Timeline diagram ===== */
+  .diagram {
+    margin: 1mm 0 4mm 0;
+    border: 1px solid var(--rule);
+    padding: 3mm 3mm 2mm 3mm;
+    background: white;
+  }
+  .diagram-title {
+    font-size: 8pt;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-bottom: 2mm;
+  }
+  .diagram svg { display: block; width: 100%; height: auto; }
+  .diagram-caption {
+    font-size: 7.6pt;
+    color: var(--muted);
+    margin-top: 1.5mm;
+    font-style: italic;
+  }
+
+  /* ===== Stakeholder cards ===== */
+  .stakeholders {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2mm;
+    margin-bottom: 4mm;
+  }
+  .who {
+    border-left: 3px solid var(--accent);
+    padding: 1.8mm 0 1.8mm 3mm;
+    background: white;
+  }
+  .who .who-label {
+    font-size: 7.6pt;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 0.8mm;
+  }
+  .who .who-text { font-size: 8.8pt; }
+
+  /* ===== Ask box ===== */
+  .ask {
+    background: var(--calm-bg);
+    border: 1px solid var(--calm-ink);
+    border-radius: 1.5mm;
+    padding: 3mm 3.5mm;
+    margin-top: 1mm;
+  }
+  .ask h3 {
+    font-size: 9.5pt;
+    color: var(--calm-ink);
+    margin: 0 0 1.5mm 0;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .ask ol { margin: 0; padding-left: 4mm; font-size: 8.8pt; }
+  .ask li { margin-bottom: 1mm; }
+
+  /* ===== Footer ===== */
+  footer {
+    margin-top: 3mm;
+    padding-top: 2mm;
+    border-top: 1px solid var(--rule);
+    font-size: 7.6pt;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  footer code {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 7.4pt;
+    color: var(--ink);
+  }
+
+  /* Print tweaks */
+  @media print {
+    body { background: white; }
+    .stat, .diagram, .who { box-shadow: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <header class="masthead">
+    <div class="eyebrow">MScAC Internship Program — Pilot Proposal</div>
+    <h1 class="title">A coordinated internship-matching cycle</h1>
+    <p class="deck">Replace the current 10–12-week decentralized scramble with a published, two-phase synchronized cycle. Mechanism is deployed in Germany's national university-admissions system since 2015. One reversible pilot, fully instrumented.</p>
+    <p class="byline"><strong>David Goh</strong> · MScAC · 2026-05-17 · companion to <code>MSCAC_MEMO.md</code></p>
+  </header>
+
+  <!-- HEADLINE NUMBERS -->
+  <div class="stats">
+    <div class="stat">
+      <div class="num">6–8<small>wks</small></div>
+      <div class="label">cycle length under the proposal, vs. 10–12 weeks today</div>
+    </div>
+    <div class="stat">
+      <div class="num">~⅓</div>
+      <div class="label">fewer regretted matches in simulation, in the correlation regime MScAC plausibly sits in — pilot data would confirm</div>
+    </div>
+    <div class="stat">
+      <div class="num">0</div>
+      <div class="label">exploding offers — students hold up to two offers until a published deadline</div>
+    </div>
+  </div>
+
+  <!-- TWO-COLUMN BODY -->
+  <div class="body">
+
+    <!-- LEFT COLUMN -->
+    <div>
+      <div class="col">
+        <h2 class="section">What hurts today</h2>
+        <div class="pathology">
+          <div class="tag">Long</div>
+          <div class="text">Offers trickle in over 2–3 months. Mid-ranked students spend weeks with no signal at all.</div>
+        </div>
+        <div class="pathology">
+          <div class="tag">Pressured</div>
+          <div class="text">Exploding offers (48–72 hrs) force students to accept before they have met the rest of the market. Rescissions and burned relationships follow.</div>
+        </div>
+        <div class="pathology">
+          <div class="tag">Unfair</div>
+          <div class="text">Companies with smaller hiring teams cannot move fast enough; the market clears on interview speed, not fit.</div>
+        </div>
+        <p style="margin-top: 2mm; font-style: italic; color: var(--muted); font-size: 8.6pt;">None of this is a people problem. It is the absence of a clearing mechanism.</p>
+      </div>
+
+      <div class="col">
+        <h2 class="section">The proposal</h2>
+        <p><strong style="color: var(--accent);">Phase I (4–6 wks) —</strong> Companies interview at their own pace. When ready, they submit a ranked candidate list. The platform makes offers in rank order. Students <em>hold up to two offers</em> without commitment. A third offer bumps the worst of the held set.</p>
+        <p><strong style="color: var(--accent);">Phase II (1–2 wks) —</strong> On day T, students commit to their top held offer; releases go to a final single-offer round. A "late-joiner" provision lets companies that genuinely could not participate in Phase I enter Phase II.</p>
+
+        <div class="diagram">
+          <div class="diagram-title">Calendar comparison</div>
+          <svg viewBox="0 0 360 90" xmlns="http://www.w3.org/2000/svg">
+            <!-- Status quo: jagged, long -->
+            <text x="0" y="14" font-size="9" fill="#8a3a14" font-weight="600">Status quo</text>
+            <text x="0" y="26" font-size="7" fill="#555">10–12 weeks of rolling offers</text>
+            <rect x="0" y="32" width="360" height="10" fill="#fbe9dd" stroke="#8a3a14" stroke-width="0.5"/>
+            <!-- jagged offer markers -->
+            <g fill="#8a3a14">
+              <circle cx="18" cy="37" r="1.4"/><circle cx="34" cy="37" r="1.4"/>
+              <circle cx="55" cy="37" r="1.4"/><circle cx="78" cy="37" r="1.4"/>
+              <circle cx="92" cy="37" r="1.4"/><circle cx="124" cy="37" r="1.4"/>
+              <circle cx="148" cy="37" r="1.4"/><circle cx="172" cy="37" r="1.4"/>
+              <circle cx="195" cy="37" r="1.4"/><circle cx="220" cy="37" r="1.4"/>
+              <circle cx="246" cy="37" r="1.4"/><circle cx="272" cy="37" r="1.4"/>
+              <circle cx="298" cy="37" r="1.4"/><circle cx="325" cy="37" r="1.4"/>
+              <circle cx="350" cy="37" r="1.4"/>
+            </g>
+
+            <!-- BM-DA: compressed, two clean phases -->
+            <text x="0" y="60" font-size="9" fill="#134b50" font-weight="600">Under BM-DA</text>
+            <text x="0" y="72" font-size="7" fill="#555">6–8 weeks, two synchronized phases</text>
+            <rect x="0" y="78" width="180" height="10" fill="#e2eef0" stroke="#134b50" stroke-width="0.5"/>
+            <rect x="180" y="78" width="60" height="10" fill="#134b50" stroke="#134b50" stroke-width="0.5"/>
+            <text x="90" y="86" font-size="6.5" fill="#134b50" text-anchor="middle" font-weight="600">PHASE I · hold up to 2 offers</text>
+            <text x="210" y="86" font-size="6.5" fill="white" text-anchor="middle" font-weight="600">PHASE II</text>
+            <line x1="180" y1="76" x2="180" y2="90" stroke="#c97a3c" stroke-width="1"/>
+            <text x="180" y="74" font-size="6.5" fill="#c97a3c" text-anchor="middle" font-weight="700">day T</text>
+          </svg>
+          <div class="diagram-caption">Status quo: 15+ uncoordinated offer events. BM-DA: one synchronized Phase I, one published commit day, a short Phase II safety net.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div>
+      <div class="col">
+        <h2 class="section">What changes, by stakeholder</h2>
+        <div class="stakeholders">
+          <div class="who">
+            <div class="who-label">Students</div>
+            <div class="who-text">Hold up to two offers without commitment until a published day T. No exploding deadlines. Uncertain students benefit most — they have time to interview broadly before deciding.</div>
+          </div>
+          <div class="who">
+            <div class="who-label">Companies</div>
+            <div class="who-text">Submit a ranked list — not "interview everyone." Slow companies gain: the exploding-offer arms race disappears, and Phase II is a real second round, not a consolation prize.</div>
+          </div>
+          <div class="who">
+            <div class="who-label">MScAC staff</div>
+            <div class="who-text">Work shifts from in-cycle dispute-mediation to upfront setup. Per-cycle staff load plausibly <em>lower</em> than today. You own the clearing rule and generate per-cycle data for the first time.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col">
+        <h2 class="section">Real risks (named, not hidden)</h2>
+        <ul>
+          <li><strong>Platform build is the longest-lead item.</strong> Minimum viable: offer form, hold/release tracking, day-T commitment, log export. Polish optional for cycle one.</li>
+          <li><strong>Genuinely slow companies</strong> (multi-stakeholder approval) covered by the late-joiner provision into Phase II.</li>
+          <li><strong>Culture shift</strong> around "holding" offers — pre-brief students and partner companies; framing matters.</li>
+          <li><strong>Pilot is reversible.</strong> One cycle, instrumented; revert if it fails. Downside bounded by status quo.</li>
+        </ul>
+      </div>
+
+      <div class="ask">
+        <h3>What I'd ask of MScAC</h3>
+        <ol>
+          <li><strong>Anonymized data from 2–3 past cycles</strong> — timelines, offer counts, withdrawals. Lets us calibrate the simulation against real numbers before the pilot.</li>
+          <li><strong>A conversation with 1–2 partner companies</strong> — especially recurring ones, to pressure-test the operational claims.</li>
+          <li><strong>A scoping conversation with the eventual platform owner</strong> — longest-lead item; gates everything else.</li>
+        </ol>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    <div>Full memo, simulation, and supporting paper available on request.</div>
+    <div>Mechanism deployed in Germany's national university-admissions system since 2015.</div>
+  </footer>
+
+</div>
+</body>
+</html>
