@@ -1,0 +1,18 @@
+# Wiki literature PDFs (size + copyright)
+wiki/papers/pdfs/
+
+# Secrets
+.env
+
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+
+# Notebook output dir
+out/

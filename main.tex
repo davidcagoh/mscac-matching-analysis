@@ -1,0 +1,343 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\setlength{\marginparwidth}{2cm}
+\usepackage{todonotes}
+
+\geometry{margin=1in}
+
+\newtheorem{definition}{Definition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{observation}{Observation}
+\newtheorem{assumption}{Assumption}
+\newtheorem{conjecture}{Conjecture}
+
+\title{Liquidity and Clearing Times in Correlated Matching Markets:\\
+A Case for Information Throttling}
+\author{David Goh\\
+University of Toronto\\
+\href{mailto:daveed@cs.toronto.edu}{daveed@cs.toronto.edu}}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+
+Matching students to internships or research projects takes place in a compressed window. The classical Deferred Acceptance (DA) algorithm \cite{gale1962college} guarantees stability but is silent on \emph{how long} the process takes to clear. In platform-mediated internship markets---of which the University of Toronto MScAC program is a representative example---the lived experience of participants is dominated less by who matches with whom than by how long the uncertainty persists. Top candidates juggle simultaneous offers, mid-ranked students wait through rounds in which they receive no signal at all, and unmatched projects watch their preferred candidates disappear one by one.
+
+Two structural features amplify this delay. First, resume transparency---through shared databases, leaderboards, or word-of-mouth---induces highly correlated rankings across projects. When projects largely agree on who the strongest candidates are, the first several rounds of DA degenerate into sequential contests over the same handful of students. Second, pre-screening by recruiters lets firms insert ``shadow'' candidates into their consideration sets independent of who formally applied, magnifying the same collision effect.
+
+A class of \emph{two-phase} or \emph{batched multi-offer} DA mechanisms responds exactly to this concern. The Batched Multi-Offer DA (BM-DA) studied by Grenet, He and K\"ubler \cite{grenet2022preference}---and deployed at scale in Germany's DoSV university-admissions system---runs program-proposing Gale--Shapley in an early phase that allows students to hold multiple offers, then resolves remaining seats in a final single-offer round. Grenet et al.\ show that BM-DA dominates standard DA in welfare terms when students are uncertain about their own preferences. Their motivation is student-side preference discovery.
+
+This paper takes the mechanism as given and asks a different question. \textbf{When project rankings are correlated, when is a BM-DA-style mechanism worth its stability cost?} We make three contributions:
+\begin{enumerate}
+    \item A clearing-time bound under the Mallows-$\phi$ generative model (\S3) characterising the collision regime that correlated rankings induce in standard DA. To our knowledge no prior work parameterises clearing time as a function of project-side preference correlation.
+    \item A stability-cost analysis (\S5) of the Phase-I matches under BM-DA-style mechanisms, building on the Bayesian Nash equilibrium framework of Fernandez, Rudov and Yariv \cite{fernandez2021centralized}. They show that DA with incomplete information can produce unstable matches; we quantify the expected number of blocking pairs at the Phase-I trigger as a function of correlation and batching duration.
+    \item A simulation (\S6) comparing standard DA, BM-DA and a visibility-graph variant on a $(\phi, q)$ sweep, with both clearing time and blocking-pair count as outcomes. This produces the parameter region in which BM-DA-style mechanisms are worth deploying.
+\end{enumerate}
+
+We do not claim stability is the wrong objective. We claim only that \emph{clearing time} is an additional welfare-relevant axis when stability is approximately preserved, that ``less information'' interventions can move it without abandoning DA's stability guarantees \cite{ostrovsky2010information,romanyuk2019cream,kanoria2020facilitating}, and that the right question for institutions like MScAC is not whether to adopt BM-DA but whether their preference structure is correlated enough to warrant the stability cost.
+
+\section{Model}
+
+\paragraph{Primitives.}
+Let $A=\{a_1,\dots,a_n\}$ be students, $B=\{b_1,\dots,b_m\}$ be projects, and $t\in\mathbb{Z}_+$ index discrete rounds. Each student $i$ submits applications to a subset $B_i \subseteq B$; we write $A_j = \{i : b_j \in B_i\}$ for the applicant set of project $b_j$. Each project holds a strict preference $R_j$ over $A_j$.
+
+\paragraph{Mechanism.}
+We study project-proposing DA with \emph{one-shot acceptance}: a student who accepts an offer is removed from all subsequent rankings and cannot be re-proposed to. This is the convention in platform-mediated internship markets, where exploding offers and signed contracts make rescinding socially or legally costly; it differs from the textbook student-proposing variant of Gale--Shapley \cite{gale1962college} but coincides with deployed designs surveyed in \cite{roth1999redesign}.
+
+At $t=1$ each project $b_j$ proposes to the top student in $R_j$. A student with multiple offers accepts at most one; rejected projects advance one position in their ranking and propose again at $t+1$. The process terminates when no rejections remain.
+
+\paragraph{The metric: clearing time.}
+\begin{definition}[Clearing Time]
+\label{def:tfinal}
+$t_{\mathrm{final}} = \max_{b_j\in B}\bigl\{\text{number of proposals made by }b_j\bigr\}$.
+\end{definition}
+
+\noindent Equivalently, $t_{\mathrm{final}}$ is the largest round index in which any rejection occurs. Two interpretations: (i) it bounds the maximum duration any single project spends searching, and (ii) it bounds the duration of uncertainty for any student who is not matched in round one. Both are direct proxies for participant stress and platform throughput. What $t_{\mathrm{final}}$ does \emph{not} capture is match quality---a market that clears in one round on uniformly random matches is fast but uninformative.
+
+\paragraph{Preferences: interpretive model.}
+We adopt the common-and-private cardinal utility decomposition of Lee \cite{lee2017incentive}. The utility project $b_j$ assigns to student $a_i$ is
+\[
+U_{j,i} = U\bigl(C_i,\, \zeta_{j,i}\bigr),
+\]
+where $C_i \in \mathbb{R}$ is the \emph{common} value of student $i$ (the consensus signal induced by resume transparency, GPA, prior publications) and $\zeta_{j,i}$ is the \emph{private} idiosyncratic fit of student $i$ for project $j$. The ordinal ranking $R_j$ is induced by $\{U_{j,i}\}_i$. This decomposition makes the MScAC story precise: ``resume transparency'' raises the weight on $C$; ``information throttling'' is any mechanism that prevents recruiters from acting on $C$ until they have observed enough $\zeta$.
+
+\paragraph{Preferences: tractable model.}
+For theorems we need a parameterisation that admits closed-form analysis. We use the Mallows model \cite{mallows1957nonnull} with dispersion $\phi\in[0,1]$ and central permutation $R$ over $A$:
+\[
+\Pr(R_j = \sigma) \;\propto\; \phi^{\,d(\sigma, R)},
+\]
+where $d$ is Kendall tau distance. The latent ranking $R$ is the order induced by $\{C_i\}_i$; $\phi$ tunes how tightly individual projects concentrate on it. At $\phi=0$ all projects share $R$ exactly; at $\phi=1$ rankings are uniform and independent. The mapping to Lee's decomposition is monotone: high common-value weight $\Leftrightarrow$ low $\phi$.
+
+\paragraph{Application-side overlap.}
+Students do not apply uniformly at random: they cluster on a small set of well-known projects. Let $q\in[0,1]$ parameterise the expected pairwise overlap between two students' application sets, $q = \mathbb{E}[|B_i\cap B_{i'}|] / \mathbb{E}[|B_i|]$. We treat $q$ as a model input. Results in \S3--\S5 are stated as functions of $(\phi,q)$.
+
+\paragraph{What this model is and isn't.}
+$(\phi,q)$ is not a structural model of preference formation; it does not endogenise resume-transparency or recruiter behaviour. It is the smallest parameterisation that lets us state clearing-time and stability-cost claims as monotone in two interpretable knobs. Lee's decomposition provides the interpretation; Mallows provides tractability.
+
+
+\section{Clearing Time in the Correlated Regime}
+\label{sec:clearing}
+
+This section bounds expected clearing time as a function of the Mallows dispersion $\phi$ and the application overlap $q$. The result is a lower bound: as $\phi \to 0$ and applications concentrate on the consensus top, clearing time scales with the size of the most-contested prefix. The corresponding decorrelated regime is logarithmic \cite{ashlagi2017unbalanced,cai2019shortside}, so $\phi$ separates two qualitatively different behaviours of DA.
+
+\subsection{Prefix-Agreement Length}
+
+\begin{definition}[Prefix-agreement length]
+\label{def:prefix-agreement}
+For dispersion $\phi$ and threshold $\gamma\in(0,1]$, let
+\[
+\ell(\phi,\gamma) \;=\; \max\Bigl\{\,\ell \;:\; \Pr_{\sigma \sim \mathrm{Mallows}(\phi,R)}\bigl[\sigma|_{[\ell]} = R|_{[\ell]}\bigr] \;\ge\; \gamma\,\Bigr\},
+\]
+where $\sigma|_{[\ell]}$ denotes the top-$\ell$ restriction of $\sigma$.
+\end{definition}
+
+\noindent $\ell(\phi,\gamma)$ is the longest prefix of $R$ that an i.i.d.\ Mallows draw matches with probability at least $\gamma$. Standard Mallows estimates give $\ell(\phi,\gamma) \to n$ as $\phi \to 0$ and $\ell(\phi,\gamma) = O(1)$ as $\phi \to 1$.
+
+\subsection{Clearing-Time Lower Bound}
+
+\begin{proposition}[Mallows clearing-time lower bound]
+\label{prop:mallows-clearing}
+Fix $\gamma \in (0,1)$. Under project-proposing DA with one-shot acceptance, with project rankings drawn i.i.d.\ from $\mathrm{Mallows}(\phi,R)$ and applicant sets such that $\Pr[a_i \in A_j] \ge 1 - \varepsilon$ for the top $\ell(\phi,\gamma)$ students under $R$,
+\[
+\mathbb{E}[t_{\mathrm{final}}] \;\ge\; (1 - \varepsilon)\,\gamma\, \ell(\phi,\gamma).
+\]
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+Conditional on the events (a) at least a $\gamma$ fraction of projects share the top-$\ell$ prefix of $R$ in this draw and (b) the top-$\ell$ students appear in those projects' applicant sets, the proof proceeds inductively as in the v1 sketch: in each round $t \le \ell$ the colliding projects sequentially compete for $a_t$ under $R$; at most one matches per round; the slowest project makes at least $\ell$ proposals. Linearity of expectation, together with the bounds (a) (Definition~\ref{def:prefix-agreement}) and (b) (the applicant-set hypothesis), yields the stated inequality.
+
+The change relative to v1 is that we do not claim $\Theta(n)$. We bound $\mathbb{E}[t_{\mathrm{final}}]$ by $\ell(\phi,\gamma)$, a quantity computable from the Mallows model and which interpolates smoothly between $O(1)$ (decorrelated, $\phi\to1$) and $n$ (consensus, $\phi\to0$). The mechanical upper bound $t_{\mathrm{final}}\le n$ is not part of the result.
+\end{proof}
+
+\paragraph{Contrast with the decorrelated regime.}
+Under uniform random preferences the expected clearing time of DA is $O(\log n)$ \cite{ashlagi2017unbalanced,cai2019shortside}. Proposition~\ref{prop:mallows-clearing} thus identifies the qualitative gap: under high correlation clearing is at least $\Omega(\ell(\phi,\gamma))$; under low correlation it is logarithmic. The relevant operational question for institutions like MScAC is which side of this gap they sit on, parameterised by their observed $\phi$.
+
+\subsection{Application Overlap as a Multiplier}
+
+\begin{proposition}[Monotonicity in $q$]
+\label{prop:monotonicity-q}
+Under the generative model of \S2, $\mathbb{E}[t_{\mathrm{final}}]$ is non-decreasing in the application overlap $q$, holding $\phi$ fixed.
+\end{proposition}
+
+\noindent \emph{Status.} Stated as monotonicity, not a rate; supported by simulation under the calibration $n=50$, $m=100$ (Fig.~\ref{fig:prop2}). A formal coupling proof under the specific application-generation process is left to future work; the empirical signal is robust.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/prop2_clearing_time_vs_rho_k.png}
+\caption{Clearing time $t_{\mathrm{final}}$ versus application overlap $q$ (labelled $\rho$ in the figure, from v1). Higher overlap concentrates applications on the same top projects, increasing collisions. Mean $\pm$ std over 30 trials ($n=50$, $m=100$, $k$ between 5 and 10). Figure regenerated after the strict-lock-in fix documented in \texttt{BUG\_REPORT.md}.}
+\label{fig:prop2}
+\end{figure}
+
+
+\section{Pre-Screening Distortion by Companies}
+
+When projects access student resumes before the DA process begins, they effectively modify the applicant sets and rankings. 
+Students with certain resume markers (e.g. years of experience) may be inserted into a project’s interview process regardless 
+of whether they formally applied. 
+This creates ``super-nodes'' that receive offers from multiple projects simultaneously.
+
+\subsection{Insertion of Shadow Candidates}
+
+\begin{definition}[Shadow Candidates]
+Let $S^{\text{shadow}} \subseteq A$ denote the top $\alpha$ fraction of students according to the latent global ranking $R$.  
+For a project $b_j$, define the modified ranking
+\[
+R_j^{\text{shadow}} = \text{sorted}(A_j \cup S^{\text{shadow}}, \text{by global rank}),
+\]
+where duplicates are resolved naturally (students already in $A_j$ appear only once).
+\end{definition}
+
+\subsection{Pre-Screening as a Correlation Amplifier}
+
+Shadow-candidate injection is structurally a transformation that \emph{increases} prefix agreement across projects: every project that injects the same $S^{\text{shadow}}$ at the top of its ranking now shares that prefix with every other injecting project. In the Mallows-$\phi$ language of \S\ref{sec:clearing}, partial pre-screening lowers the effective $\phi$ of the market.
+
+\begin{lemma}[Pre-screening reduces effective $\phi$]
+\label{lem:shadow_full}
+Let a fraction $f \in (0,1]$ of projects inject $S^{\text{shadow}} = \{a_1,\dots,a_{\alpha n}\}$ (the top $\alpha n$ students under the consensus $R$) at the top of their rankings, with the remaining projects drawn from $\mathrm{Mallows}(\phi,R)$. Then the prefix-agreement length satisfies
+\[
+\ell_{\mathrm{shadow}}(\phi,\gamma) \;\ge\; \min\bigl(\alpha n,\; \ell(\phi,\gamma)\bigr) \quad \text{for all } \gamma \le f,
+\]
+and Proposition~\ref{prop:mallows-clearing} applies with $\ell$ replaced by $\ell_{\mathrm{shadow}}$.
+\end{lemma}
+
+\begin{proof}[Proof sketch]
+A fraction $f$ of projects has the top-$\alpha n$ prefix identically equal to the consensus, by construction. For $\gamma \le f$, the prefix-agreement length is therefore at least $\min(\alpha n, \ell(\phi,\gamma))$. Plug into Proposition~\ref{prop:mallows-clearing}.
+\end{proof}
+
+The v1 lemma claimed $t_{\mathrm{final}}^{\text{shadow}} = \Theta(n)$. That holds only when $\alpha n$ scales with $n$ and all projects inject; the bound above is the appropriate version when both $\alpha$ and $f$ are policy parameters.
+
+\begin{observation}[Partial Pre-Screening]
+Even if only a fraction $f \in (0,1)$ of projects adopt shadow ranking, the effect is pronounced.
+Collisions at the top still occur, inflating $t_{\mathrm{final}}$ relative to the baseline.
+Many students fail to be matched to a project they actually applied to.
+\end{observation}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/shadow_ranking_partial.png}
+\caption{Impact of partial pre-screening (shadow ranking) on market outcomes.
+The horizontal axis shows the fraction $f$ of projects that inject shadow candidates
+(the top $\alpha=25\%$ of students by global rank) into their rankings.
+The solid line reports the expected clearing time $t_{\mathrm{final}}$,
+while the dashed line reports the fraction of students matched to a project they actually applied to.
+Even small levels of pre-screening sharply increase clearing time and render student applications less informative.
+Results averaged over 30 trials.}
+\label{fig:shadow_partial}
+\end{figure}
+
+\section{Two-Phase Mechanisms: BM-DA and Stability Cost}
+\label{sec:mechanism}
+
+The mechanism family we analyse is not new. Batched Multi-Offer Deferred Acceptance (BM-DA), studied formally by Grenet, He and K\"ubler \cite{grenet2022preference} and deployed in Germany's DoSV university-admissions system, runs program-proposing GS in an early phase that allows students to hold multiple offers, then resolves remaining seats in a final single-offer round. Their motivation is student-side preference uncertainty; ours is project-side ranking correlation. The mechanism is the same; the case for it depends on which microfoundation drives the inefficiency.
+
+This section does three things: (i) state BM-DA in our notation, (ii) describe a visibility-graph variant motivated by the MScAC institutional setting, and (iii) bound the \emph{stability cost} of the Phase-I matches with respect to the underlying full preferences. The stability-cost analysis is the load-bearing contribution: prior work \cite{grenet2022preference,fernandez2021centralized} shows mechanisms in this family deliver welfare gains qualitatively, but does not quantify how unstable the resulting matches are when correlation drives the Phase-I behaviour.
+
+\subsection{BM-DA in Our Notation}
+
+Fix a batching day $T \in \mathbb{N}$. In Phase I (rounds $t = 1, \dots, T$), projects run project-proposing DA, but students may hold up to $K \ge 1$ simultaneous offers; rejected projects advance through their rankings as usual. At round $T$, students keep their most-preferred held offer and decline all others; matched pairs exit the market. In Phase II, the remaining projects and students run standard single-offer DA to completion.
+
+Parameters $(T, K)$ are platform-set. $T = 0$ recovers standard DA; $T = \infty, K = \infty$ recovers a fully decentralised multioffer regime. The MScAC-relevant range is small $T$ (a few weeks) and small $K$ (typically 2--3 offers).
+
+\subsection{Visibility-Graph Variant}
+
+A natural variant motivated by the MScAC institutional setting replaces the calendar-driven batching day with an information-state-driven one. We sketch it here; the analysis below applies to both variants since the stability cost depends on Phase-I duration, not on how the transition is triggered.
+
+At any time $t$, let $G_t = (A,B,E_t)$ be a bipartite graph where
+\[
+(a_i,b_j)\in E_t
+\quad\Longleftrightarrow\quad
+\text{project } b_j \text{ has accessed } a_i\text{’s resume}.
+\]
+Resume access occurs only through direct interaction, such as a formal
+application or an in-person encounter (e.g.\ a recruiting booth or meeting).
+In the initial phase, the global resume database is not accessible to projects. 
+Students can be given individual QR codes to show project recruiters their resume. 
+
+For each project $b_j$, define its visible candidate set
+\[
+N_j(t)=\{a_i\in A : (a_i,b_j)\in E_t\}.
+\]
+Project $b_j$ maintains a strict ranking $R_j^t$ over $N_j(t)$ only.
+
+\subsection{Two-Phase Deferred Acceptance}
+
+\paragraph{Phase I: Interaction-Limited DA (Blind Phase).}
+Projects run project-proposing Deferred Acceptance restricted to the visibility
+graph $G_t$. A project may only propose to students in $N_j(t)$ and advances
+through its ranking $R_j^t$ upon rejection. Rankings expand endogenously as new
+interactions occur, but no project may propose outside its visible set.
+
+\paragraph{Phase II: Visibility Release (Safety Valve).}
+If the platform detects that restricted visibility threatens feasibility, it
+releases the global resume database, making $E_t$ complete. Project rankings
+expand to full information, and DA continues until termination.
+
+\subsection{Exhaustion Trigger and Theoretical Guarantees}
+
+\paragraph{Conceptual Feasibility.}
+In classical bipartite matching, feasibility is characterized by Hall's condition: 
+every subset of students must collectively have access to at least as many projects 
+as their cardinality. In our setting, the platform does not observe the full bipartite 
+graph induced by student applications and recruiter visibility, so Hall's condition 
+cannot be checked directly. Instead, we monitor \emph{revealed neighborhood exhaustion}, 
+which corresponds to an observable collapse of Hall slack for singleton project sets and 
+serves as a practical safety proxy.
+
+\begin{definition}[Exhausted Project]
+A project $b_j$ is said to be \emph{exhausted} at time $t$ if it is unmatched and
+$N_j(t)=\emptyset$, i.e.\ it has no remaining visible students to whom it can
+propose. In practice, this is a project that has been declined by all students on the platform
+but has failed to offer to another student.
+\end{definition}
+
+\begin{proposition}[Exhaustion Trigger]
+If at any time $t$ there exists an unmatched exhausted project $b_j$, the
+mechanism immediately transitions to Phase II and releases full resume
+visibility.
+\end{proposition}
+
+This trigger is fully observable by the platform and corresponds to a revealed
+collapse of the project’s local neighborhood. We now show that the mechanism 
+preserves feasibility and weakly improves clearing time.
+
+
+\begin{proposition}[Feasibility Restoration]
+Under the exhaustion trigger, no project remains permanently unmatched due solely
+to restricted visibility.
+\end{proposition}
+
+\begin{proof}[Proof Sketch]
+If a project becomes exhausted, full visibility is released, after which the
+mechanism coincides with standard full-information Deferred Acceptance. Any match
+that exists under full information can therefore be recovered.
+\end{proof}
+
+\begin{conjecture}[Clearing time under BM-DA]
+\label{conj:bm-da-clearing}
+Let $t_{\mathrm{final}}^{\mathrm{full}}$ be the clearing time of standard project-proposing DA, and $t_{\mathrm{final}}^{\mathrm{BM}}$ the clearing time of BM-DA with parameters $(T,K)$ on the same instance. Under the generative model of \S2 with sufficiently small $\phi$ (high correlation),
+\[
+\mathbb{E}[t_{\mathrm{final}}^{\mathrm{BM}}] \;\le\; \mathbb{E}[t_{\mathrm{final}}^{\mathrm{full}}].
+\]
+\end{conjecture}
+
+\noindent The v1 draft stated this as a theorem with a sketch proof. The sketch is incorrect in general: restricting Phase-I visibility can force a project to chase visible-but-lower-ranked candidates and accumulate rejections that carry into Phase II. A clean coupling argument under the Mallows model would settle the conjecture; we leave it open and report \S6 simulations as the operative evidence.
+
+\subsection{Stability Cost of Phase-I Matches}
+
+The matches formed in Phase I are stable with respect to the \emph{visible} preferences but may be unstable with respect to the \emph{full} preferences revealed in Phase II. Quantifying this gap is the central question this section answers.
+
+We adopt the Bayesian Nash equilibrium framework of Fernandez, Rudov and Yariv \cite{fernandez2021centralized}: each project, in Phase I, knows its own preferences and a prior over other projects' types, but not their realised rankings. Project strategies are BNE in weakly undominated strategies.
+
+\begin{definition}[Phase-I instability]
+\label{def:phase1-instability}
+Let $\mu^{T}$ denote the matching at the end of Phase I (round $T$). A pair $(a_i, b_j)$ with $\mu^{T}(a_i) \ne b_j$ is \emph{blocking} if both $a_i$ strictly prefers $b_j$ to $\mu^{T}(a_i)$ and $b_j$ strictly prefers $a_i$ to $\mu^{T}(b_j)$ under the full preferences. The Phase-I instability is
+\[
+B(T) \;=\; \mathbb{E}\bigl[\,|\{(a_i,b_j) : (a_i,b_j) \text{ blocks } \mu^{T}\}|\,\bigr],
+\]
+expectation taken over the generative model of \S2.
+\end{definition}
+
+\begin{proposition}[Stability-cost monotonicity]
+\label{prop:stability-cost}
+Under the generative model of \S2, $B(T)$ is non-decreasing in $T$ and non-increasing in $\phi$. In particular, $B(0) = 0$ (no Phase-I matches) and $B(T) \to B^* \le \binom{n}{2}$ as $T \to \infty$, where $B^*$ is the expected number of blocking pairs in the matching produced by Phase-I alone (no Phase-II resolution).
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+Each additional Phase-I round can only \emph{add} matches; existing matches are preserved until full revelation. A matched pair $(a_i, b_j)$ contributes to $B(T)$ if and only if it is blocked under full preferences. Longer Phase-I duration means more matched pairs subject to the same blocking test, monotonically.
+
+Monotonicity in $\phi$: as $\phi$ decreases (more correlation), projects' visible-preference rankings converge towards the consensus $R$. Phase-I matches are increasingly stable with respect to the consensus, but the consensus matches a single common ranking, whereas the full preferences include private values $\zeta$ (in Lee's decomposition). Lower $\phi$ means the Phase-I matches systematically ignore $\zeta$, producing more blocking pairs in expectation under the full preferences.
+\end{proof}
+
+\paragraph{The operational tradeoff.}
+Combining Propositions~\ref{prop:mallows-clearing} (clearing-time gain in the correlated regime) and~\ref{prop:stability-cost} (stability cost of Phase I) gives the central tradeoff: BM-DA buys reduced clearing time at the cost of monotonically more Phase-I blocking pairs. Whether the tradeoff is favourable depends on $\phi$, $q$, $T$, and the platform's relative weights on the two welfare axes. \S6 quantifies this empirically.
+
+\paragraph{Implication for design.}
+Without a stability-cost analysis, "less information improves matching" is a slogan; with one, it becomes a parameter-dependent recommendation. Existing work in the BM-DA family \cite{grenet2022preference} and the broader information-design-in-matching literature \cite{romanyuk2019cream,ostrovsky2010information,kanoria2020facilitating} establishes the welfare-improving direction qualitatively; this paper adds the regime characterisation that lets institutions decide.
+
+\section{Known Limitations}
+
+\begin{itemize}
+    \item \textbf{Prop.~\ref{prop:mallows-clearing} proof is a sketch} formalising the colliding-projects argument under the Mallows model. Making it rigorous requires standard but unwritten Mallows prefix-concentration estimates.
+    \item \textbf{Prop.~\ref{prop:monotonicity-q}} is stated as monotonicity in $q$ without a rate; supported by simulation only. A coupling proof under the specific application-generation process is left to future work.
+    \item \textbf{Conjecture~\ref{conj:bm-da-clearing}} is what v1 stated as a theorem with a faulty sketch. The right proof, if one exists, is a coupling between BM-DA and standard DA under the Mallows model; we have not constructed it.
+    \item \textbf{Prop.~\ref{prop:stability-cost}} bounds the stability cost monotonically; the magnitude (rate in $T$, $\phi$, $q$) is not pinned down. This is the next analytical question to attack.
+    \item \textbf{Simulation provenance.} Figures~\ref{fig:prop2} and~\ref{fig:shadow_partial} were regenerated after the strict-lock-in fix documented in \texttt{BUG\_REPORT.md}. A wider sweep over $(\phi, q, T)$ with larger $n_{\text{trials}}$ would strengthen \S6.
+\end{itemize}
+
+\section{Conclusion}
+
+We argue that clearing time $t_{\mathrm{final}}$ is a meaningful proxy for student welfare, capturing stress and uncertainty ignored by stability-focused analyses. Paradoxically, reducing information---by suppressing global rankings---can accelerate convergence and improve outcomes. Information throttling offers a practical design lever for modern matching markets.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

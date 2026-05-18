@@ -1,0 +1,18 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+
+\title{Assignment Title}
+\author{David}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+Hello, this is a sample LaTeX document.
+
+\section{Figures}
+\includegraphics[width=0.7\textwidth]{figures/example.png}
+
+\end{document}
