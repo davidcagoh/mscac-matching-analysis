@@ -2,7 +2,7 @@
 
 Working notes for a paper on clearing time in correlated matching markets, motivated by friction observed in the MScAC internship matching process.
 
-**Last updated:** 2026-05-17 (session 2 — main.tex rewritten under FIRM NARROW)
+**Last updated:** 2026-05-17 (session 3 — sim/ rewrite, §6 simulation drafted)
 
 ---
 
@@ -44,10 +44,11 @@ See also: [`decisions/post-lit-review.md`](decisions/post-lit-review.md) — the
 - v2 §1 and §2 drafted directly into `main.tex` — Mallows-$\phi$ generative model replaces vague "highly correlated rankings", `references.bib` now exists with a 12-paper seed.
 - Literature sweep: seed bib expanded to 20 entries, 19/20 verified via Semantic Scholar (one textbook not indexed). Forward-cite sweep complete (`forward_cites_report.md`, 8437 raw citations). 5 PDFs auto-fetched from arXiv; 15 listed in `papers/_to_fetch.md` for manual fetch from UofT library / publisher OA.
 - **Verdict FIRM: NARROW.** All three gate papers read (Kanoria–Sabán, Fernandez–Rudov–Yariv, Arnosti–Johari–Kanoria). Grenet–He–Kübler (JPE 2022) publish the mechanism family (BM-DA, deployed in Germany). Contribution narrows to: clearing-time + stability-cost analysis under project-side correlated rankings, parameterized by Mallows-φ or Lee 2017's common+private cardinal utilities. See `decisions/post-lit-review.md`.
-- **`main.tex` rewritten end-to-end under FIRM NARROW** (9 pages, builds clean):
+- **`main.tex` rewritten end-to-end under FIRM NARROW** (14 pages with §6–§8 added in session 3, builds clean):
   - §1 acknowledges BM-DA upfront and states three contributions.
   - §2 adopts Lee's common+private utilities as interpretive model, Mallows-φ for tractability, explicit mapping.
   - §3 new `Prop:mallows-clearing` lower bound keyed off prefix-agreement length ℓ(φ,γ); v1 Θ(n) overclaim removed.
   - §4 shadow candidates restated as correlation amplifier that lowers effective φ.
   - §5 BM-DA cited as canonical mechanism (Grenet et al.); v1 "no worse clearing time" theorem demoted to `Conjecture:bm-da-clearing`; new `Prop:stability-cost` under Fernandez–Rudov–Yariv's BNE framework as the load-bearing contribution.
-- Next: rerun simulation across (φ, q, T) with clearing-time + blocking-pair outputs; draft §6 (simulation) and §7 (MScAC recommendation); write §8 related work using the 8 read summaries; consider asking MScAC for empirical clearing-window data.
+- Session 3: clean `sim/` package built from scratch (Mallows sampler, market gen, project-proposing DA one-shot, BM-DA(T,K), blocking-pair counter, (φ,q,T) sweep, figures). 2250-trial sweep complete; v2 figures wired into §3 and §6. Headline: BM-DA cuts blocking pairs by ~35% at φ=0.1 (correlated regime), no benefit at φ=0.9 — exactly the parameter region §1 predicted. §7 (MScAC recommendation, 4-step plan) and §8 (related work organised into four threads) drafted in same session.
+- Next: port shadow-candidate experiment into `sim/` to refresh fig:shadow_partial; consider extending sweep to two-sided Mallows preferences; ask MScAC for empirical clearing-window data + a retrospective $(\phi, q)$ estimate from prior cycles.

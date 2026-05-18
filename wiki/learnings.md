@@ -6,6 +6,10 @@ Running log. Each entry is a **confirmed fact**, an **open question**, or someth
 
 ## Confirmed Facts
 
+- **Simulation confirms Prop:mallows-clearing direction.** 2250-trial sweep ($n=80$, $m=40$, $k=6$, $K=2$): clearing time falls monotonically in $\phi$ for both DA and BM-DA. DA mean clearing time: 4.1 rounds at $\phi=0.1$ → 2.7 at $\phi=0.9$. See `out/sweeps/main.csv`.
+- **BM-DA's stability-cost reduction is real and concentrated at low $\phi$.** At $\phi=0.1$, $q=0.5$: standard DA produces 19.1 blocking pairs vs. BM-DA(T=4, K=2)'s 12.5 — a 35% reduction. At $\phi=0.9$ the two mechanisms are indistinguishable on blocking pairs. This is the load-bearing finding for §5/§6.
+- **BM-DA does NOT reduce round-count clearing time in our model.** Phase-I-held-then-released projects pay for extra proposals; BM-DA's clearing-time benefit in deployed systems is wall-clock (parallel within-round proposals), not round-count. Conjecture:bm-da-clearing remains a conjecture; the simulation actively contradicts the round-count version. The §6 caveat is explicit about this.
+
 - **v1's Prop 1 / Lemma proofs over-claim.** The Θ(n) clearing-time result requires a positive fraction of projects to share an *identical* top-ℓ prefix. Mere correlation in the sense of v1's Assumption 1 admits tie-break disagreement that lets DA parallelize, so "highly correlated rankings ⇒ Θ(n) clearing" is not what the proof actually shows.
 - **The simulation backing Prop 2 had a strict-lock-in bug.** Accepted students were not removed from all project rankings, only from rejected projects'. Fixed and documented in `../BUG_REPORT.md`. Current figures regenerated post-fix.
 - **v1's `references.bib` was never cited.** The bib file existed but `main.tex` contained zero `\cite` calls. v2 §1–§2 introduce three citations (Gale–Shapley, Mallows, Roth–Peranson).
@@ -51,19 +55,13 @@ Ordered by how much the answer would change what we do.
 
 ## What to Focus on Next
 
-1. ✅ 19/20 PDFs in hand. Only `echenique2023online` textbook missing (reference-only).
-2. ✅ 8 paper summaries written. All three verdict-gate papers read.
-3. ✅ Post-lit-review verdict FIRM: **NARROW**.
-4. ✅ `decisions/v2-reframe.md` rewritten as v1 → v2 → v2.1 NARROW with full evolution trace.
-5. ✅ §2 model decided: Lee 2017 common+private utilities (interpretive) + Mallows-φ (tractable) with explicit mapping.
-6. ✅ `main.tex` rewritten end-to-end (9 pages, builds clean):
-   - §3 new `Prop:mallows-clearing` lower bound keyed off prefix-agreement length.
-   - §5 BM-DA cited, new `Prop:stability-cost` under Fernandez–Rudov–Yariv's BNE framework.
-   - Conjecture environment added to preamble. Known Limitations updated.
-7. **Next session:** rerun simulation across (φ, q, T) sweeps; new figures replacing v1's `prop2_clearing_time_vs_rho_k.png` and `shadow_ranking_partial.png` with proper tradeoff curves (clearing time *and* blocking-pair count as outputs).
-8. **After that:** draft §6 (simulation results) and §7 (MScAC recommendation framed as "should they adopt BM-DA?").
-9. **Then:** write §8 related work using the 8 read summaries plus the 11 supporting-citation summaries deferred until needed.
-10. **Open empirical hook:** if §1 motivation is to land with reviewers, ask MScAC for anonymized clearing-window statistics over the last few cycles.
+1. ✅ 19/20 PDFs, 8 summaries, FIRM NARROW verdict, §2 model, end-to-end §1–§5 rewrite — all done sessions 1–2.
+2. ✅ Session 3: clean `sim/` package, 2250-trial (φ,q,T) sweep, three new v2 figures, §6 Simulation, §7 MScAC Recommendation, §8 Related Work. Paper builds clean at 14 pages.
+3. **Next session — analytical:** attempt the stability-cost rate result. Prop:stability-cost is monotone-only; deriving a closed-form $B(T) \sim$ … as a function of $(\phi, q, T)$ is the next analytical contribution. The simulation data in `out/sweeps/main.csv` is the empirical reference.
+4. **Next session — modelling:** extend `sim/market.py` to two-sided Mallows (students share a consensus over projects too). Current uniform student prefs likely understate blocking-pair counts. Re-run the sweep; check whether the 35% gap at low $\phi$ survives.
+5. **Next session — figure hygiene:** port the shadow-candidate experiment (§4) into `sim/` to refresh `figures/shadow_ranking_partial.png` under the new harness.
+6. **Open empirical hook:** ask MScAC for anonymized clearing-window data over recent cycles + retrospective $(\phi, q)$ estimate via Mallows-MLE. Even rough numbers would replace the qualitative §7 argument with a quantitative one.
+7. **Stretch:** write the supporting-paper summaries deferred at the end of session 2 (11 secondary citations). Not blocking the paper but tightens §8.
 
 ## What the Forward-Cite Sweep Surfaced
 

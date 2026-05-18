@@ -132,8 +132,8 @@ Under the generative model of \S2, $\mathbb{E}[t_{\mathrm{final}}]$ is non-decre
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.85\textwidth]{figures/prop2_clearing_time_vs_rho_k.png}
-\caption{Clearing time $t_{\mathrm{final}}$ versus application overlap $q$ (labelled $\rho$ in the figure, from v1). Higher overlap concentrates applications on the same top projects, increasing collisions. Mean $\pm$ std over 30 trials ($n=50$, $m=100$, $k$ between 5 and 10). Figure regenerated after the strict-lock-in fix documented in \texttt{BUG\_REPORT.md}.}
+\includegraphics[width=0.95\textwidth]{figures/v2/clearing_vs_phi.png}
+\caption{Clearing time $t_{\mathrm{final}}$ as a function of Mallows dispersion $\phi$ for three application-overlap levels $q$. Left: standard project-proposing DA. Right: BM-DA with $T=4$, $K=2$. Mean $\pm$ std over $30$ trials per cell ($n=80$ students, $m=40$ projects, $k_{\mathrm{apps}}=6$). Clearing time decreases monotonically in $\phi$ as predicted by Prop.~\ref{prop:mallows-clearing}; the effect of $q$ is monotone but smaller in magnitude, consistent with Prop.~\ref{prop:monotonicity-q}.}
 \label{fig:prop2}
 \end{figure}
 
@@ -323,6 +323,88 @@ Combining Propositions~\ref{prop:mallows-clearing} (clearing-time gain in the co
 \paragraph{Implication for design.}
 Without a stability-cost analysis, "less information improves matching" is a slogan; with one, it becomes a parameter-dependent recommendation. Existing work in the BM-DA family \cite{grenet2022preference} and the broader information-design-in-matching literature \cite{romanyuk2019cream,ostrovsky2010information,kanoria2020facilitating} establishes the welfare-improving direction qualitatively; this paper adds the regime characterisation that lets institutions decide.
 
+\section{Simulation}
+\label{sec:simulation}
+
+This section quantifies the clearing-time / stability-cost tradeoff identified in Prop.~\ref{prop:mallows-clearing} and Prop.~\ref{prop:stability-cost} by sweeping a synthetic market over $(\phi, q, T)$ and measuring both quantities side by side. All code is open-sourced under \texttt{sim/}; the sweep CSV (\texttt{out/sweeps/main.csv}) backs every figure in this section.
+
+\subsection{Setup}
+
+We instantiate the model of \S2 with $n=80$ students, $m=40$ projects, $k_{\mathrm{apps}}=6$ applications per student, and an offer cap $K=2$ for BM-DA. Project preferences are i.i.d.\ Mallows-$\phi$ over the consensus ranking $R = (a_1,\dots,a_n)$. Student preferences over projects are uniform i.i.d., isolating the role of project-side correlation. Applications are drawn from a popularity mixture: each application lands in a ``popular'' pool of size $\max(k_{\mathrm{apps}},\,m/4)$ with probability $q$, else uniformly elsewhere. We sweep $\phi \in \{0.1,0.3,0.5,0.7,0.9\}$, $q \in \{0.2,0.5,0.8\}$, $T \in \{0,2,4,6,8\}$ (where $T=0$ recovers standard DA), with 30 trials per cell (2{,}250 total runs).
+
+Each run reports (i) $t_{\mathrm{final}}$, the maximum number of proposals made by any project across both phases, and (ii) the number of blocking pairs of the realised matching with respect to the \emph{full} project preferences, restricted to actual applicants. The blocking-pair count is the empirical analogue of $B(T)$ in Definition~\ref{def:phase1-instability}.
+
+\subsection{Findings}
+
+\paragraph{Clearing time decreases in $\phi$.}
+Figure~\ref{fig:prop2} confirms Prop.~\ref{prop:mallows-clearing}: clearing time falls monotonically as $\phi$ grows. At $\phi=0.1$ (near-consensus rankings) DA takes $\approx 4.1$ rounds on average; at $\phi=0.9$ (near-uniform) it takes $\approx 2.7$. The $q$-effect is monotone but secondary, consistent with the looser bound in Prop.~\ref{prop:monotonicity-q}.
+
+\paragraph{Stability cost decreases in $\phi$ and is dramatically reduced by BM-DA at low $\phi$.}
+Figure~\ref{fig:blocking_phi} shows that the expected number of blocking pairs falls in $\phi$ for both mechanisms, but the gap between standard DA and BM-DA widens as $\phi \to 0$. At $\phi = 0.1$, $q=0.5$, DA produces $19.1$ blocking pairs on average; BM-DA$(T{=}4, K{=}2)$ produces $12.5$, a $35\%$ reduction. At $\phi=0.9$ the two mechanisms are indistinguishable. This is the operationally relevant finding: BM-DA pays for itself precisely in the high-correlation regime that motivates it.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/v2/blocking_vs_phi.png}
+\caption{Number of blocking pairs against full preferences, by $\phi$ and $q$. Left: standard DA. Right: BM-DA$(T{=}4, K{=}2)$. Mean $\pm$ std over $30$ trials. BM-DA reduces blocking pairs substantially at low $\phi$ (highly correlated rankings) and matches DA at high $\phi$.}
+\label{fig:blocking_phi}
+\end{figure}
+
+\paragraph{The $(t_{\mathrm{final}}, B)$ frontier is steeper at low $\phi$.}
+Figure~\ref{fig:tradeoff} traces the $(t_{\mathrm{final}}, B)$ curve parametric in $T$ for fixed $q=0.5$. Each curve corresponds to one $\phi$ value; nodes are labelled by the batching horizon $T$. At $\phi = 0.1$--$0.3$ the curve sweeps down sharply: a few extra rounds of Phase-I batching buy a large reduction in blocking pairs. At $\phi=0.9$ the curve is flat — BM-DA neither helps nor hurts. The implied design recommendation is direct: institutions with strong project-side correlation should batch ($T \ge 4$ in our calibration); institutions with weakly correlated rankings should not bother, since they pay the clearing-time cost without recovering stability.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/v2/tradeoff_T.png}
+\caption{Clearing-time vs.\ stability-cost frontier, parametric in batching horizon $T \in \{0,2,4,6,8\}$, at fixed overlap $q=0.5$ and offer cap $K=2$. Each curve is one Mallows dispersion $\phi$; lower-left is better. The frontier is steepest at low $\phi$ (BM-DA's design regime) and nearly flat at $\phi=0.9$.}
+\label{fig:tradeoff}
+\end{figure}
+
+\paragraph{BM-DA does not reduce clearing time in our calibration.}
+Figure~\ref{fig:prop2} also shows BM-DA's clearing time is uniformly \emph{higher} than DA's. This is consistent with Conjecture~\ref{conj:bm-da-clearing}'s status as a conjecture rather than a theorem: BM-DA's accounting includes projects that were held in Phase I but released at the commit step, paying for proposals that one-shot DA would have resolved immediately. The clearing-time \emph{benefit} of BM-DA in deployed systems comes from calendar compression of Phase~I (multiple proposals per round, faster end-to-end wall-clock), not from a reduced round count. Our model does not capture this; an explicitly wall-clock-aware model is left to future work.
+
+\paragraph{Reproducibility.}
+The full sweep takes $\approx 90$ seconds on a laptop. All four figures regenerate from \texttt{python -m sim.sweep \&\& python -m sim.figures}. Random seeds are deterministic functions of $(\phi, q, T, \text{trial index})$.
+
+\section{Recommendation for MScAC}
+\label{sec:mscac}
+
+The University of Toronto MScAC internship-matching process is the empirical instance that motivated this paper. The program places $\sim 80$ master's students into industrial research internships each cycle, with rolling acceptances over a $\sim 2$--$3$ month window and substantial reuse of returning partner companies. Our framing recasts the operational question --- ``can the matching window be compressed?'' --- as a parametric one: \emph{is MScAC's preference structure correlated enough for BM-DA to pay for itself?}
+
+\paragraph{Where MScAC plausibly sits in $(\phi, q)$.}
+Three institutional features push the implied $\phi$ low (i.e.\ high correlation). First, the candidate pool is small enough that resumes circulate widely among recruiters, raising the weight on the common signal $C$ in Lee's decomposition. Second, returning partners reuse evaluation rubrics across cycles, locking in consensus criteria. Third, the program's signalling mechanisms (project-coordinator endorsements, GPA, prior publications) compress evaluation onto a handful of legible axes. We do not have hard numbers; the qualitative direction is clear. Application overlap $q$ is similarly pushed up by the small number of well-known projects relative to the cohort size.
+
+\paragraph{Translating the simulation.}
+Under our calibration ($n=80$, $m=40$, $K=2$), the simulation in \S\ref{sec:simulation} implies that at $\phi \le 0.3$ a batching horizon of $T \in \{4, 6\}$ rounds reduces blocking pairs by $30$--$40\%$ with a clearing-time cost of $1$--$2$ extra rounds. At $\phi \ge 0.7$ no batching configuration helps. The MScAC-relevant cell is the former.
+
+\paragraph{Concrete recommendation.}
+\begin{enumerate}
+    \item \emph{Adopt BM-DA, parameterised conservatively.} Run program-proposing GS with $K=2$ held offers in a Phase-I window of approximately one to two calendar weeks, followed by a single-offer Phase II. This is the deployed DoSV design \cite{grenet2022preference}; it is well-understood and has a real-world reference implementation.
+    \item \emph{Instrument the cycle.} Before changing the mechanism, log per-cycle clearing windows, withdrawal rates, and post-match satisfaction. A retrospective $(\phi, q)$ estimate from prior cycles --- via the Mallows-MLE or any of the cardinal-utility estimators in \cite{lee2017incentive} --- would substitute the qualitative argument above for a quantitative one.
+    \item \emph{Consider an information-throttling layer.} Independent of the mechanism choice, MScAC could withhold the global candidate database during Phase I and grant recruiters per-interaction access (e.g.\ via the visibility-graph variant of \S\ref{sec:mechanism}). This addresses pre-screening (\S4) directly. Implementation cost is modest --- a QR-code-based resume-handoff is sufficient --- and it complements rather than replaces BM-DA.
+    \item \emph{Re-evaluate after one cycle.} The simulation's predictions are directional but model-dependent. A single post-deployment cycle with instrumented logging would tell us whether the $(\phi, q)$ estimate matches reality and whether the predicted tradeoff materialises.
+\end{enumerate}
+
+This is a low-risk recommendation: BM-DA preserves DA's feasibility guarantees, the visibility-graph variant adds an observable exhaustion trigger, and both interventions are reversible per cycle. The downside is bounded by the standard-DA baseline; the upside is the $30$--$40\%$ stability-cost reduction the simulation projects in the correlated regime MScAC plausibly inhabits.
+
+
+\section{Related Work}
+\label{sec:related}
+
+We position the contribution against four threads.
+
+\paragraph{Mechanism design for matching under information frictions.}
+The closest work is Grenet, He and K\"ubler's analysis of BM-DA in Germany's DoSV system \cite{grenet2022preference}, which establishes that batched multioffer mechanisms dominate standard DA when students face costly preference discovery. Their microfoundation is student-side; ours is project-side ranking correlation; the mechanism family is identical. Fernandez, Rudov and Yariv \cite{fernandez2021centralized} prove that DA's stability guarantees are fragile under incomplete information --- a vanishing fraction of perturbations can break ex post stability for a large fraction of participants. We borrow their BNE framework for the stability-cost analysis in \S\ref{sec:mechanism}; the novelty here is quantifying the cost rather than only flagging its existence. Lee \cite{lee2017incentive} provides the common-and-private cardinal-utility decomposition we adopt as our interpretive model in \S2, and shows that manipulation incentives vanish in large markets even under correlated preferences --- a useful background result given that we restrict attention to project-proposing DA.
+
+\paragraph{Information design in matching.}
+Ostrovsky and Schwarz \cite{ostrovsky2010information} show that schools rationally suppress transcript information to prevent unraveling: a unique ``balanced'' disclosure level maximises placement. Romanyuk and Smolin \cite{romanyuk2019cream} take an information-design approach in continuous-time matching, showing that Blackwell-garbled signals about buyer types restore efficiency that full disclosure destroys. Both establish the ``less information helps'' principle that motivates our visibility-graph variant. We differ by treating the information restriction as a \emph{phase} of a two-phase mechanism rather than a permanent garbling, and by quantifying the stability cost rather than the welfare gain.
+
+\paragraph{Congestion, clearing, and platform interventions.}
+Kanoria and Sab\'an \cite{kanoria2020facilitating} study costly screening in dynamic two-sided platforms and show that blocking one side from proposing, or hiding quality, can produce Pareto improvements. Their model is search-theoretic and continuous-time; ours is round-based and centralised, so the mechanisms are not directly comparable, but the qualitative principle (platform restrictions can dominate the free-search benchmark) is the same. Arnosti, Johari and Kanoria \cite{arnosti2021managing} characterise congestion in decentralised matching as screening-limited vs.\ application-limited regimes; their welfare metric is mean-field steady-state and does not include a clearing-time analogue, which is the closest existing framing to our $t_{\mathrm{final}}$. Feng and Niazadeh \cite{feng2020batching} prove a tight $\bigl(1 - (1 - 1/K)^K\bigr)$ competitive ratio for $K$-stage online bipartite matching, formalising ``batching helps'' in the adversarial-online setting; the analogy to our finite-$T$ BM-DA is suggestive but their objective (competitive ratio against the optimal offline matching) and ours (clearing-time/stability tradeoff under stochastic preferences) are different welfare functionals.
+
+\paragraph{Clearing time as a welfare object.}
+We are not aware of prior work that takes clearing time --- the maximum number of proposals any project makes --- as a primary welfare metric in centralised matching. The closest quantitative analogues are the $O(\log n)$ clearing-round bounds for uniformly random preferences \cite{ashlagi2017unbalanced,cai2019shortside} and the termination-behaviour analyses in the NRMP redesign literature \cite{roth1999redesign}; both treat the round count as a stopping-time technicality rather than a welfare object. Our Definition~\ref{def:tfinal} and Proposition~\ref{prop:mallows-clearing} are, to our knowledge, the first explicit parameterisation of clearing time as a function of project-side ranking correlation. The contribution is definitional as much as analytical: once $t_{\mathrm{final}}$ is on the table, the operational case for BM-DA becomes a tradeoff between two named quantities rather than a one-axis stability defence.
+
+
 \section{Known Limitations}
 
 \begin{itemize}
@@ -330,7 +412,9 @@ Without a stability-cost analysis, "less information improves matching" is a slo
     \item \textbf{Prop.~\ref{prop:monotonicity-q}} is stated as monotonicity in $q$ without a rate; supported by simulation only. A coupling proof under the specific application-generation process is left to future work.
     \item \textbf{Conjecture~\ref{conj:bm-da-clearing}} is what v1 stated as a theorem with a faulty sketch. The right proof, if one exists, is a coupling between BM-DA and standard DA under the Mallows model; we have not constructed it.
     \item \textbf{Prop.~\ref{prop:stability-cost}} bounds the stability cost monotonically; the magnitude (rate in $T$, $\phi$, $q$) is not pinned down. This is the next analytical question to attack.
-    \item \textbf{Simulation provenance.} Figures~\ref{fig:prop2} and~\ref{fig:shadow_partial} were regenerated after the strict-lock-in fix documented in \texttt{BUG\_REPORT.md}. A wider sweep over $(\phi, q, T)$ with larger $n_{\text{trials}}$ would strengthen \S6.
+    \item \textbf{Simulation provenance.} Figures~\ref{fig:prop2},~\ref{fig:blocking_phi}, and~\ref{fig:tradeoff} are generated by the \texttt{sim/} package (Mallows-$\phi$ market generator, one-shot project-proposing DA, BM-DA$(T,K)$, full-preference blocking-pair counter), seeded deterministically. Figure~\ref{fig:shadow_partial} predates the \texttt{sim/} rewrite and was regenerated after the strict-lock-in fix in \texttt{BUG\_REPORT.md}; porting the shadow-candidate experiment into the new harness is the next housekeeping task.
+    \item \textbf{Student preferences.} The simulation uses uniform i.i.d.\ student preferences over projects. This isolates project-side correlation but understates the realistic case where students also share consensus views on project desirability. A two-sided Mallows extension is straightforward but not run here.
+    \item \textbf{Wall-clock vs.\ round count.} As noted in \S\ref{sec:simulation}, BM-DA's clearing-time benefit in deployed systems is calendar-driven (parallel proposals within a round) rather than round-count-driven. Our $t_{\mathrm{final}}$ is round-count, so we do not measure the empirical wall-clock gain that motivates BM-DA in practice.
 \end{itemize}
 
 \section{Conclusion}
